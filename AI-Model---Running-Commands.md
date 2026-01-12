@@ -59,6 +59,7 @@
 # Importing data from Yamls
 ❯ python manage.py load_base_db_data    
 ```
+
 ```bash
 # Importing that from jsonl to Local Database
 ❯ python manage.py load_legacy_data --video-id 1 
