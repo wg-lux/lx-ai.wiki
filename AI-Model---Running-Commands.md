@@ -5,6 +5,13 @@
  python -m lx_ai.run_training
 ```
 
+### Lx-ai - dev
+
+```bash
+# Fetching data from gs-02
+ python -m lx_ai.run_training
+```
+
 ### Endoreg-DB - gs02_sandbox_db
 
 ```bash
