@@ -7,7 +7,7 @@
 ❯ ssh -N -L 15432:127.0.0.1:5432 admin@gs-02    
 ❯ psql "host=127.0.0.1 port=15432 dbname=endoreg_sandbox user=endoreg_sandbox_user"
 # Enter the password when prompted (the secret text from the file)
-# In VSC, run 
+# In VSC, run  -- (must have .env.sandbox file)
 ❯ set -a; source .env.sandbox; set +a
 ❯ unset DEV_DB_PASSWORD
 # alternatively
