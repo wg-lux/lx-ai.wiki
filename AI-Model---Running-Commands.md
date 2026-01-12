@@ -3,21 +3,39 @@
 
 ```bash
 # Fetching data from gs-02
- python -m lx_ai.run_training
+# run on separate terminal and keep it open
+❯ ssh -N -L 15432:127.0.0.1:5432 admin@gs-02    
+❯ psql "host=127.0.0.1 port=15432 dbname=endoreg_sandbox user=endoreg_sandbox_user"
+# Enter the password when prompted (the secret text from the file)
+# In VSC, run 
+❯ set -a; source .env.sandbox; set +a
+❯ unset DEV_DB_PASSWORD
+# alternatively
+# clean any wrong leftovers
+❯ unset DJANGO_SETTINGS_MODULE
+❯ unset DEV_DB_ENGINE DEV_DB_HOST DEV_DB_PORT DEV_DB_NAME DEV_DB_USER DEV_DB_PASSWORD DEV_DB_PASSWORD_FILE
+# load sandbox env
+❯ set -a
+❯ source .env.sandbox
+❯ set +a
+# safety: ensure file-based password is used
+❯ unset DEV_DB_PASSWORD
+# Running AI model entire pipeline
+❯ python -m lx_ai.run_training
 ```
 
 ### Lx-ai - dev
 
 ```bash
 # Fetching data from local database
- python -m lx_ai.run_training
+❯ python -m lx_ai.run_training
 ```
 
 ### Endoreg-DB - gs02_sandbox_db
 
 ```bash
 # Fetching data from gs-02
-python manage.py model_input \
+❯ python manage.py model_input \
   --dataset-id 1 \
   --backbone-name gastro_rn50 \
   --backbone-checkpoint data/model_training/checkpoints/RN50_GastroNet-1M_DINOv1.pth \
@@ -29,7 +47,7 @@ python manage.py model_input \
 
 ```bash
 # Fetching data from local database
-python manage.py model_input \
+❯ python manage.py model_input \
   --dataset-id 1 \
   --backbone-name gastro_rn50 \
   --backbone-checkpoint data/model_training/checkpoints/RN50_GastroNet-1M_DINOv1.pth \
@@ -39,10 +57,10 @@ python manage.py model_input \
 
 ```bash
 # Importing data from Yamls
-python manage.py load_base_db_data    
+❯ python manage.py load_base_db_data    
 ```
 ```bash
 # Importing that from jsonl to Local Database
-python manage.py load_legacy_data --video-id 1 
+❯ python manage.py load_legacy_data --video-id 1 
 
 ```
