@@ -57,7 +57,7 @@ sha256sum legacy_images.tar.zst > legacy_images.tar.zst.sha256
 ```
 Why: enables integrity verification after transfer.
 
-#### 6) Prepare remote landing zone (on gs-02) — run from gc-08 via SSH
+#### 6) Prepare remote landing zone (on gs-02),  run from gc-08 via SSH
 ```bash
 ssh admin@gs-02 'sudo mkdir -p /srv/data/incoming/legacy && sudo chown -R admin:users /srv/data/incoming/legacy'
 ```
@@ -70,7 +70,7 @@ rsync -avh --progress --partial --append-verify \
   admin@gs-02:/srv/data/incoming/legacy/
 ```
 Notes:
-- Do not use rsync -z (compression) — file already compressed.
+- Do not use rsync -z (compression) - file already compressed.
 - --append-verify is useful for very large files; --partial keeps partials for resume.
 - Alternatively add --bwlimit= if you must limit bandwidth.
 
@@ -100,7 +100,7 @@ Why: sanity-check visibility and metadata count.
 - Use SSH keys (no interactive password) for automation.
 - If transfer stalls: check network MTU/firewall; try --partial-dir=.rsync-partial.
 - For automation, wrap steps in a small bash script and log outputs.
-- For extremely large datasets, consider chunking with split — reassemble with cat on the server — or upload to object storage if available.
+- For extremely large datasets, consider chunking with split - reassemble with cat on the server - or upload to object storage if available.
 - Keep the .sha256 file with the dataset for future reproducibility.
 
 ### Troubleshooting quick commands
