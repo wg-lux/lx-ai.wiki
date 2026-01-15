@@ -1,4 +1,4 @@
-# Transfer dataset from gc-08 → gs-02 (production-grade)
+# Transfer dataset from gc-08 to gs-02 (production-grade)
 
 Purpose
 - Move thousands→millions of images + .jsonl metadata from a source machine (gc-08) to a GPU server (gs-02) over SSH.
