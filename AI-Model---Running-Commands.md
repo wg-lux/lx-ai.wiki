@@ -5,9 +5,11 @@
 ```bash
 # Fetching data from gs-02
 # run on separate terminal and keep it open
-❯ ssh -N -L 15432:127.0.0.1:5432 admin@gs-02    
-❯ psql "host=127.0.0.1 port=15432 dbname=endoreg_sandbox user=endoreg_sandbox_user"
+❯ ssh -N -L 15432:127.0.0.1:5432 admin@gs-02 (on terminal: 1)   
+
+❯ psql "host=127.0.0.1 port=15432 dbname=endoreg_sandbox user=endoreg_sandbox_user" (on terminal: 2) 
 # Enter the password when prompted (the secret text from the file)
+
 # In VSC, run  -- (must have .env.sandbox file)
 ❯ uv sync
 ❯ direnv allow
@@ -25,6 +27,7 @@
 ❯ set +a
 # safety: ensure file-based password is used
 ❯ unset DEV_DB_PASSWORD
+
 # Running AI model entire pipeline
 ❯ python -m lx_ai.run_training
 ```
