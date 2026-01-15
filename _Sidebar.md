@@ -1,1 +1,2 @@
 - [[AI Model - Running Commands]]
+- [[Transferring Data (images and meta data) to GPU Server]]
