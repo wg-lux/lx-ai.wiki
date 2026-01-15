@@ -1,15 +1,15 @@
 # Transfer dataset from gc-08 to gs-02 (production-grade)
 
 ### Purpose
-- Move thousands of images + .jsonl metadata from a source machine (gc-08) to a GPU server (gs-02) over SSH.
+- Move thousands of images including .jsonl metadata from a ```source machine (gc-08) to a GPU server (gs-02) over SSH```.
 - Goals: encrypted transit, resumable transfer, low CPU/network overhead, and end-to-end integrity guarantees.
 
 ### Target paths and accounts
-- Source dir (on gc-08): /home/admin/legacy_data
-- Files: images/  and legacy_img_dicts.jsonl
-- Remote server: admin@gs-02
-- Remote incoming: /srv/data/incoming/legacy
-- Remote final dataset: /srv/data/datasets/legacy
+- Source dir (on gc-08): ```/home/admin/legacy_data```
+- Files: ```images/```  and ```legacy_img_dicts.jsonl```
+- Remote server: ```admin@gs-02```
+- Remote incoming: ```/srv/data/incoming/legacy```
+- Remote final dataset: ```/srv/data/datasets/legacy```
 
 ### Core principles (why this works)
 - Encrypt in transit: SSH
