@@ -1,4 +1,5 @@
 ## REPOSITORY - GIT BRANCH
+
 ### Lx-ai - gs02_sandbox_db
 
 ```bash
@@ -8,6 +9,10 @@
 ❯ psql "host=127.0.0.1 port=15432 dbname=endoreg_sandbox user=endoreg_sandbox_user"
 # Enter the password when prompted (the secret text from the file)
 # In VSC, run  -- (must have .env.sandbox file)
+❯ uv sync
+❯ direnv allow
+❯ source /home/admin/dev/lx-ai/.devenv/state/venv/bin/activate
+❯ uv pip install -e libs/lx-data-models iff having lx-data-models in lib/
 ❯ set -a; source .env.sandbox; set +a
 ❯ unset DEV_DB_PASSWORD
 # alternatively
