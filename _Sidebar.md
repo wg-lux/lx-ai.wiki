@@ -1,3 +1,4 @@
 - [[AI Model - Running Commands]]
+- [[Lx-Annotate - Commands]]
 - [[Transferring Data (images and meta data) to GPU Server]]
 - [[Workflow - Lx-ai]]
