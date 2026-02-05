@@ -2,4 +2,4 @@
 - [[Lx-Annotate - Commands]]
 - [[Transferring Data (images and meta data) to GPU Server]]
 - [[Workflow - Lx-ai]]
-- [[xyz - Lx-ai]]
+- [[pushing to pypi - commands]]
