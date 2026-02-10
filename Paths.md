@@ -1,0 +1,1 @@
+* change to ```lx-annotate (production) ``` in its service : ```/home/admin/dev/luxnix/modules/nixos/services/lx-annotate-local/default.nix```
