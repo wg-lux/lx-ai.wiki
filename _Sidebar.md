@@ -4,3 +4,4 @@
 - [[Workflow - Lx-ai]]
 - [[pushing to pypi - commands]]
 - [[Paths]]
+- [[Readme.md]]
