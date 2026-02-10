@@ -3,3 +3,4 @@
 - [[Transferring Data (images and meta data) to GPU Server]]
 - [[Workflow - Lx-ai]]
 - [[pushing to pypi - commands]]
+- [[Paths]]
