@@ -3,7 +3,7 @@
 Purpose: inspect counts and relationships before exporting. Run these in your `psql` session and paste results.
 
 Notes:
-- DO NOT EXPORT YET — this is a dry run.
+- DO NOT EXPORT YET - this is a dry run.
 - Run all queries and share results before proceeding to COPY/dump steps.
 
 ---
