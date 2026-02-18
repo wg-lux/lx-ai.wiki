@@ -4,5 +4,6 @@
 - [[Workflow - Lx-ai]]
 - [[pushing to pypi - commands]]
 - [[Paths]]
+- [[Queries to cross check before backup creation]] 
 - [[Backup and Restore - Professional Guide]]
 - [[Readme.md]]
