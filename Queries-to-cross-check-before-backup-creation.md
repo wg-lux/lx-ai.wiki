@@ -4,7 +4,7 @@ Purpose: inspect counts and relationships before exporting. Run these in your `p
 
 Notes:
 - DO NOT EXPORT YET - this is a dry run.
-- Run all queries and share results before proceeding to COPY/dump steps.
+- connection with database required.
 
 ---
 
