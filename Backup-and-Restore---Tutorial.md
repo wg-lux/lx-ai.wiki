@@ -364,14 +364,22 @@ WHERE aidataset_id = (SELECT id FROM tmp_dataset LIMIT 1);
 ROLLBACK;
 -- Change to COMMIT after verification
 
--- If all checks ok:
-COMMIT;
+-- If all checks ok: COMMIT;
 -- Otherwise:
 -- ROLLBACK;
 ```
 
 Notes:
 - The safest implementation is to run the remapping logic in a PL/pgSQL script that loops and inserts while capturing RETURNING values into mapping tables. Client-side scripts (Python/bash) that read staging rows and perform INSERT ... RETURNING are also acceptable.
+- This script i saved in gs-02 server ```nano /home/admin/sandbox/backups/postgres/import_ds1_from_csv.sql ``` and can be run
+```
+ssh gs-02
+psql "host=127.0.0.1 port=5432 dbname=endoreg_sandbox user=endoreg_sandbox_user" \
+  -f /home/admin/sandbox/backups/postgres/import_ds1_from_csv.sql
+
+
+```
+
 - Keep staging tables and temp mapping tables; do not modify original rows.
 
 ---
