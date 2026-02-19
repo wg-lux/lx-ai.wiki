@@ -6,4 +6,5 @@
 - [[Paths]]
 - [[Queries to cross check before backup creation]] 
 - [[Backup and Restore - Professional Guide]]
+- [[Backup and Restore - Tutorial]]
 - [[Readme.md]]
