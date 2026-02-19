@@ -409,9 +409,30 @@ Compare counts to the staging source. If everything matches, COMMIT was correct.
 ---
 
 ## 7. Cleanup
+- Open ```psql "host=127.0.0.1 port=5432 dbname=endoreg_sandbox user=endoreg_sandbox_user"
+```
+- Check any staging schema exists
+```
+SELECT schema_name
+FROM information_schema.schemata
+WHERE schema_name = 'stg_import';
+
+```
+- See What Tables Are Inside
+```SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'stg_import';
+```
 - Drop staging schema once confident:
 ```sql
 DROP SCHEMA stg_import CASCADE;
+```
+- Verify It Is Gone
+```
+SELECT schema_name
+FROM information_schema.schemata
+WHERE schema_name = 'stg_import';
+
 ```
 - Remove CSV files from disk if no longer needed.
 
