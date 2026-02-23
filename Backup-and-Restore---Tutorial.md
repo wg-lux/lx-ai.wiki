@@ -183,7 +183,7 @@ CREATE TEMP TABLE map_ann (old_id bigint PRIMARY KEY, new_id bigint);
 
 
 -- =====================================================
--- 4️⃣ INSERT VIDEOFILE (CORRECT POSTGRES WAY)
+-- 4️⃣ INSERT VIDEOFILE
 -- =====================================================
 
 WITH inserted AS (
@@ -261,7 +261,7 @@ JOIN (
 
 
 -- =====================================================
--- 5️⃣ INSERT FRAMES
+-- 5️⃣ INSERT FRAMES (WITH SAFE NAMESPACE)
 -- =====================================================
 
 WITH inserted_frames AS (
@@ -279,7 +279,14 @@ WITH inserted_frames AS (
         f.timestamp,
         f.is_extracted,
         mv.new_id,
-        f.old_examination_id
+        CASE
+            WHEN f.old_examination_id IS NOT NULL
+            THEN (
+                (SELECT id FROM tmp_dataset LIMIT 1) * 100000000
+                + f.old_examination_id
+            )
+            ELSE NULL
+        END
     FROM stg_import.frame f
     JOIN map_videofile mv ON mv.old_id = f.video_id
     ORDER BY f.id
@@ -361,12 +368,8 @@ SELECT COUNT(*) AS new_annotation_count
 FROM endoreg_db_aidataset_image_annotations
 WHERE aidataset_id = (SELECT id FROM tmp_dataset LIMIT 1);
 
-ROLLBACK;
--- Change to COMMIT after verification
-
--- If all checks ok: COMMIT;
--- Otherwise:
--- ROLLBACK;
+--COMMIT; -- do it to save
+ ROLLBACK; -- just dryrun
 ```
 
 Notes:
