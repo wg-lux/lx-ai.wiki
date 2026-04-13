@@ -73,3 +73,10 @@
 ❯ python manage.py load_legacy_data --video-id 1 
 
 ```
+
+
+connecting with postgresql
+
+```sql
+sudo -u postgres psql endoregDbLocal
+```
