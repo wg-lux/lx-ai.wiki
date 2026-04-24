@@ -80,3 +80,14 @@ connecting with postgresql
 ```sql
 sudo -u postgres psql endoregDbLocal
 ```
+
+ Test comands
+
+```python
+pytest --cov=lx_ai --cov-report=html
+
+# then open
+firefox htmlcov/index.html 
+```
+
+
