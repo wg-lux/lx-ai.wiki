@@ -7,5 +7,6 @@
 - [[Queries to cross check before backup creation]] 
 - [[Backup and Restore - Professional Guide]]
 - [[Backup and Restore - Tutorial]]
+- [[Memory  of system - How to check]]
 - [[Readme.md]]
 - [[We can add in lx-ai]]
