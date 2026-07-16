@@ -10,3 +10,4 @@
 - [[Memory  of system - How to check]]
 - [[Readme.md]]
 - [[We can add in lx-ai]]
+- [[Data Transfer Using Nginx]]
