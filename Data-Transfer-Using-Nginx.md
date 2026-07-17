@@ -131,3 +131,125 @@ Short summary
 - Use numeric id only to locate the source locally; never transmit it.
 - Send portable identifiers (uuid, hashes, transfer_key); let gs-02 create local ids and maintain transfer_job provenance.
 
+# How to Run
+## gs-02 Terminal 1: run the Django receiver
+
+```bash
+ssh gs-02
+
+## then
+
+cd /home/admin/dev/endoreg-db
+
+ENDOREG_DEPLOYMENT_ROLE=central_hub \
+ENDOREG_ENABLE_HUB_TRANSFERS=true \
+CELERY_BROKER_URL=redis://127.0.0.1:6379/0 \
+CELERY_BROKER_SECURE_TRANSPORT_CONFIRMED=1 \
+WATCHER_CELERY_INLINE_FALLBACK_ENABLED=false \
+DJANGO_SETTINGS_MODULE=endoreg_db.config.settings.dev \
+uv run python manage.py runserver 127.0.0.1:8000
+
+```
+Keep this terminal open.
+
+
+## gs-02  Terminal 2: run the reverse SSH tunnel
+```bash
+ssh gs-02
+
+## Then run
+
+ssh \
+  -i ~/.ssh/endoreg_dev_tunnel \
+  -o IdentitiesOnly=yes \
+  -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=30 \
+  -o ServerAliveCountMax=3 \
+  -N \
+  -R 127.0.0.1:18000:127.0.0.1:8000 \
+  admin@gc-08
+
+
+```
+Keep this terminal open. No output means it is working.
+
+## gc-08  Terminal 1: verify the tunnel
+```bash
+ss -ltnp | grep ':18000'
+
+## then  test:
+
+curl -i --max-time 5 \
+  -X POST \
+  -H 'Content-Type: application/json' \
+  -d '{}' \
+  http://127.0.0.1:18000/api/media/hub/transfers/
+
+```
+
+
+## gc-08  Terminal 2: run the metadata transfer
+```bash
+cd /home/admin/dev/endoreg-db
+
+SECRET_TMP="$(mktemp /run/user/$(id -u)/node_secret.XXXXXX)"
+trap 'rm -f "$SECRET_TMP"' EXIT
+
+sudo cat /etc/secrets/vault/data_transfer_credentials/node_secret \
+  > "$SECRET_TMP"
+
+chmod 600 "$SECRET_TMP"
+
+## then run transfer
+
+LX_ANNOTATE_MASTER_KEY_FILE=/etc/secrets/vault/lx_annotate_master_key \
+DJANGO_SETTINGS_MODULE=endoreg_db.config.settings.dev \
+uv run python manage.py send_hub_transfer \
+  --target-url http://127.0.0.1:18000 \
+  --source-node-key gc-08-dev \
+  --source-node-secret-file "$SECRET_TMP" \
+  --target-node-key gs-02-dev \
+  --resource-kind video \
+  --object-id 2 \
+  --metadata-only
+
+```
+
+
+## Development Test Setup
+
+| Machine | Terminal | Purpose | Command |
+|---------|----------|---------|---------|
+| **gs-02** | **Terminal 1** | Run the **EndoReg Hub Receiver** (Django development server listening on `127.0.0.1:8000`) | `uv run python manage.py runserver 127.0.0.1:8000` |
+| **gs-02** | **Terminal 2** | Run the **reverse SSH tunnel** exposing `gs-02:8000` as `gc-08:18000` | `ssh -R 127.0.0.1:18000:127.0.0.1:8000 admin@gc-08` |
+| **gc-08** | **Terminal 1** | Verify **network connectivity** to the receiver through the SSH tunnel using `curl` | `curl http://127.0.0.1:18000/api/media/hub/transfers/` |
+| **gc-08** | **Terminal 2** | Execute the **Hub Transfer** (`send_hub_transfer`) to send metadata (and later processed media) to the receiver | `uv run python manage.py send_hub_transfer ...` |
+
+### Terminal Responsibilities
+
+| Terminal | Must Remain Running | Description |
+|-----------|---------------------|-------------|
+| **gs-02 – Terminal 1** |  Yes | Django receiver serving the Hub Transfer API |
+| **gs-02 – Terminal 2** |  Yes | Reverse SSH tunnel forwarding `gc-08:18000 → gs-02:8000` |
+| **gc-08 – Terminal 1** |  No | Used only for connectivity verification (`curl`) |
+| **gc-08 – Terminal 2** |  No | Used to execute `send_hub_transfer` commands |
+
+### Data Flow
+
+```text
+send_hub_transfer (gc-08)
+            │
+            ▼
+127.0.0.1:18000 (gc-08)
+            │
+     Reverse SSH Tunnel
+            │
+            ▼
+127.0.0.1:8000 (gs-02)
+            │
+            ▼
+Django Hub Transfer API
+            │
+            ▼
+TransferJob + Metadata Validation + Media Upload
+```
