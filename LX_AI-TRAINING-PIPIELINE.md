@@ -2,7 +2,7 @@
 
 **Preflight checklist & onboarding guide**
 
-> Scope: development and production prerequisites. Example IDs refer to the temporary development fixture; replace them with your own.
+> Scope: production prerequisites for PostgreSQL-backed image multilabel training. Example IDs must be replaced with actual production database IDs.
 
 ## Quick start checklist
 
@@ -21,16 +21,18 @@
 4. [Training YAML and environment](#4-training-yaml-and-environment)
 5. [Execution and troubleshooting](#5-execution-map-and-failure-checklist)
 
-Purpose: verify the PostgreSQL-to-model workflow before launching training. Scope: LX-AI refactor, integrated Endoreg DB, image multilabel classification. Use actual environment-specific IDs and paths, not the example fixture values.
+Purpose: verify the PostgreSQL-to-model workflow before launching training. Scope: LX-AI refactor, integrated Endoreg DB, image multilabel classification. Use actual production IDs and paths.
 
 ## 1. Runtime and dependency checks
+
+Run diagnostics in the authorized production service environment. Dependency installation and migrations belong to the approved deployment process, not routine training startup.
 
 | Check | Required condition |
 | --- | --- |
 | Repository | LX-AI refactor (0.1.4); compatible Endoreg DB integration branch, observed commit b4d6bf0b0. Confirm nested checkout and lockfile agree. |
 | Python / packages | Python 3.12; uv sync in active devenv environment. Integrated dependency contract: lx-dtypes==0.7.1, lx-ai-core[torch]==0.0.4. Avoid shadowing with obsolete local lx-dtypes workspace. PostgreSQL driver and `libpq/binary` support must work. |
-| Django / DB | Development: `lx_ai.settings.settings_dev`; production: `settings_prod`. Actual Django connection vendor must match `DB_BACKEND`. PostgreSQL reachable; correct role, database and credential. |
-| Storage | `LX_RUNTIME_ROOT` and protected storage resolve correctly. `EndoregPathsModel.ensure_directories`() for approved dev setup; `validate_runtime_storage_contract`(). Required terminology directory must exist and be writable. |
+| Django / DB | Production: `lx_ai.settings.settings_prod`. Actual Django connection vendor must match `DB_BACKEND`. PostgreSQL reachable; correct role, database and credential. |
+| Storage | `LX_RUNTIME_ROOT` and protected storage resolve correctly. Provision runtime directories through the approved deployment configuration; `validate_runtime_storage_contract`(). Required terminology directory must exist and be writable. |
 | Tools / compute | ffmpeg, ffprobe, PyTorch, compatible `CUDA` if requested; adequate disk for generated images, model outputs and registry. CPU supported via device: cpu. |
 
 ### Environment setup and diagnostic checks
@@ -38,8 +40,8 @@ Purpose: verify the PostgreSQL-to-model workflow before launching training. Scop
 ```bash
 git status --short
 git -C libs/endoreg-db rev-parse HEAD
-uv sync
-pg_isready -h "$DEV_DB_HOST" -p "$DEV_DB_PORT"
+uv sync --locked
+pg_isready -h "$PGHOST" -p "$PGPORT"  # Set from deployment configuration
 python manage.py check
 python manage.py migrate --check
 python manage.py makemigrations --check --dry-run
@@ -47,7 +49,7 @@ python manage.py shell -c "from django.db import connection; print(connection.ve
 ffmpeg -version; ffprobe -version
 ```
 
-uv sync changes the environment; Django checks are diagnostic. Back up the target database before applying pending migrations with migrate --noinput. Never fake migrations to conceal schema drift. Do not print credentials.
+uv sync --locked changes the environment; Django checks are diagnostic. Back up the target database before applying pending migrations with migrate --noinput. Never fake migrations to conceal schema drift. Do not print credentials.
 
 ## 2. Database contract and relationships
 
@@ -76,7 +78,7 @@ AIDataSet
 
 A `joined_dataset` FK or video membership alone does not populate image annotations.
 
-Example fixture: dataset 2 has 35,712 image annotations; dataset 1 is the default joined-video dataset and had none. LabelSet 2/version 2 covers instrument, outside and `water_jet` from the seven imported classes; it does not cover all seven.
+Select a dataset with explicit image annotation membership and a labelset whose classes match the intended training task.
 
 ## 3. Media, timeline and data preflight
 
@@ -114,16 +116,12 @@ PY
 
 This is a structural check, not a full content or coordinate audit. Also run `assert_video_media_export_ready` and `artifact_frame_timeline` with the authorized storage path, then `validate_frame_timeline_coordinate` for each requested frame. Do not mark approvals merely to pass preflight.
 
-### Development fixture recovery — already performed
-
-The imported MP4 used 1/60000 rather than the export’s 1/90000. Existing ordinal correspondence was accepted for this temporary fixture only. Using `probe_video_artifact`, `capture_canonical_timeline` and `frame_boundaries`, 33,850 coordinates were corrected and 116,500 logical rows added; all 150,360 coordinates validated. Existing 35,712 annotations and 34 segments remained. No video trimming or `JPEG` extraction occurred. Do not repeat this repair on healthy data; normal backfill refuses conflicting coordinates.
-
 ## 4. Training YAML and environment
 
-File: `lx_ai/ai_model_config/train_sandbox_postgres.yaml.` `TRAINING_CONFIG_PATH` can override it. The example reproduces the tested fixture configuration, not a guaranteed three-way training dataset.
+File: `lx_ai/ai_model_config/train_sandbox_postgres.yaml.` `TRAINING_CONFIG_PATH` can override it. The example illustrates configuration syntax. Replace the dataset and labelset IDs with verified production values and ensure sufficient independent videos for all required splits.
 
 ```yaml
-dataset_uuid: sandbox_ds
+dataset_uuid: production_training_run
 data_source: postgres
 dataset_ids: [2]
 labelset_id: 2
@@ -173,7 +171,7 @@ frame_materialization:
 
 ### Environment variables and checkpoint
 
-Set `DATA_DIR`, `TRAINING_ROOT`, `CHECKPOINTS_DIR`, `RUNS_DIR`, `BUCKET_SNAPSHOT_DIR`, `FRAME_MATERIALIZATION_OUTPUT_ROOT` and `BACKBONE_CHECKPOINT` to valid paths. GastroNet requires the `RN50_GastroNet`-1M_DINOv1.pth checkpoint. Set `DB_BACKEND`=postgresql, `DEV_DB_NAME/USER/HOST/PORT` and `DEV_DB_PASSWORD` from an approved secret source; configure `DEV_DB_PASSWORD_FILE` / `DJANGO_DB_PASSWORD_FILE` as applicable. Never commit secrets. Production uses service-provided settings and paths.
+Set `DATA_DIR`, `TRAINING_ROOT`, `CHECKPOINTS_DIR`, `RUNS_DIR`, `BUCKET_SNAPSHOT_DIR`, `FRAME_MATERIALIZATION_OUTPUT_ROOT` and `BACKBONE_CHECKPOINT` to valid paths. GastroNet requires the `RN50_GastroNet-1M_DINOv1.pth` checkpoint. Set `DB_BACKEND=postgresql` and `DJANGO_SETTINGS_MODULE=lx_ai.settings.settings_prod` through the service environment. Configure the production database host, port, name, user and credential source through the deployment configuration. Use the authorized `DJANGO_DB_PASSWORD_FILE` and encryption key configuration where required. Never commit secrets.
 
 ## 5. Execution map and failure checklist
 
@@ -193,8 +191,8 @@ Set `DATA_DIR`, `TRAINING_ROOT`, `CHECKPOINTS_DIR`, `RUNS_DIR`, `BUCKET_SNAPSHOT
 | Missing terminology; DB backend mismatch; authentication | Initialize approved runtime directories; align settings and backend; use correct existing credential. |
 | Labelset missing / no annotations | Check actual `ID/version` and M2M membership, not `dataset_uuid`. |
 | Private readiness import; missing `processed_file` / approval | Use public `assert_video_media_export_ready`; register real artifact; obtain genuine review. |
-| Master key / invalid key permissions | Use authorized production storage; dev-only plaintext path was added locally. Downstream `verified_video_source_hash` may still initialize encrypted storage; unresolved at handoff. No key or policy bypass. |
-| No `pts_v1` evidence / conflicting ticks | Use canonical metadata and native coordinates. Fixture recovery completed; production conflicts require proper provenance reconciliation. |
+| Master key / invalid key permissions | Verify the configured encrypted storage and authorized key file ownership, permissions and service access. Never bypass key or export policy checks. |
+| No `pts_v1` evidence / conflicting ticks | Use canonical metadata and native coordinates. Production conflicts require proper provenance reconciliation; never overwrite existing coordinates merely to pass validation. |
 | Empty splits / positive-only data | Use sufficient independent videos and label support in each role. One video cannot populate three disjoint video roles. Preserve registry at `TRAINING_ROOT/bucket_registry/video_bucket_registry.json`; do not silently reset it. |
 
 ### Launch and monitor
@@ -205,8 +203,8 @@ python -u lx_ai/run_training.py 2>&1 | tee training_postgres.log
 tail -n 100 -F training_postgres.log
 ```
 
-Acceptance: generated JPEGs resolve for all sampled annotations; disjoint nonempty required splits; training completes and model + metadata exist. Fixture observed: 304 sampled annotations / 259 frames before label filtering. End-to-end completion not yet reported. Celery broker warning affects asynchronous workflows, not demonstrated as a blocker for this synchronous entry point.
+Acceptance: generated JPEGs resolve for all sampled annotations; disjoint nonempty required splits; training completes and model + metadata exist. End-to-end completion not yet reported. Celery broker warning affects asynchronous workflows, not demonstrated as a blocker for this synchronous entry point.
 
 ### Verification scope
 
-Source scope: supplied `refactor/prototype` and integrated Endoreg DB archives, current-changes diff, four timeline source files and conversation execution logs. Latest local edits after the archive were not independently inspected; no live repository or training execution was performed for this guide.
+Source scope: supplied `refactor/prototype` and integrated Endoreg DB archives, current-changes diff, four timeline source files and conversation execution logs. Latest local edits after the archive were not independently inspected; production end-to-end execution has not been verified.
